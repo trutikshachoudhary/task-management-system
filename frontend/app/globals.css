@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-canvas: 245 245 247;
+  --color-surface: 255 255 255;
+  --color-surface-muted: 249 249 251;
+  --color-border: 231 231 236;
+  --color-text-primary: 23 23 28;
+  --color-text-secondary: 90 90 102;
+  --color-text-muted: 148 148 160;
+
+  /* accent — default "Blue" (actually a violet/blue-purple, matches design) */
+  --color-accent-50: 241 238 255;
+  --color-accent-100: 228 222 255;
+  --color-accent-500: 109 74 255;
+  --color-accent-600: 91 55 242;
+  --color-accent-700: 74 41 212;
+}
+
+.dark {
+  --color-canvas: 18 18 23;
+  --color-surface: 27 27 34;
+  --color-surface-muted: 33 33 41;
+  --color-border: 46 46 56;
+  --color-text-primary: 240 240 245;
+  --color-text-secondary: 168 168 180;
+  --color-text-muted: 120 120 134;
+}
+
+/* ---- Color modes (accent) ---- */
+[data-accent='amber'] {
+  --color-accent-50: 255 247 232;
+  --color-accent-100: 254 236 199;
+  --color-accent-500: 245 158 11;
+  --color-accent-600: 217 119 6;
+  --color-accent-700: 180 95 6;
+}
+[data-accent='blue'] {
+  --color-accent-50: 241 238 255;
+  --color-accent-100: 228 222 255;
+  --color-accent-500: 109 74 255;
+  --color-accent-600: 91 55 242;
+  --color-accent-700: 74 41 212;
+}
+[data-accent='pink'] {
+  --color-accent-50: 253 232 245;
+  --color-accent-100: 251 207 235;
+  --color-accent-500: 236 72 153;
+  --color-accent-600: 219 39 119;
+  --color-accent-700: 190 24 93;
+}
+[data-accent='rose'] {
+  --color-accent-50: 255 235 238;
+  --color-accent-100: 254 205 211;
+  --color-accent-500: 244 63 94;
+  --color-accent-600: 225 29 72;
+  --color-accent-700: 190 18 60;
+}
+[data-accent='emerald'] {
+  --color-accent-50: 230 250 240;
+  --color-accent-100: 197 242 219;
+  --color-accent-500: 16 185 129;
+  --color-accent-600: 5 150 105;
+  --color-accent-700: 4 120 87;
+}
+[data-accent='black'] {
+  --color-accent-50: 240 240 242;
+  --color-accent-100: 220 220 224;
+  --color-accent-500: 23 23 28;
+  --color-accent-600: 10 10 14;
+  --color-accent-700: 0 0 0;
+}
+
+* {
+  border-color: rgb(var(--color-border));
+}
+
+body {
+  background-color: rgb(var(--color-canvas));
+  color: rgb(var(--color-text-primary));
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-border));
+  border-radius: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+  animation: fade-in 0.18s ease-out;
+}
+
+.kanban-column::-webkit-scrollbar {
+  width: 6px;
+}
