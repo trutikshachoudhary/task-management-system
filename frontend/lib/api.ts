@@ -1,11 +1,31 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const TOKEN_KEY = 'tms-token';
+
+// Cross-domain deployments (frontend on Vercel, backend on Render) can't
+// reliably depend on cookies — modern browsers increasingly block or
+// restrict cross-site cookies regardless of SameSite/Secure. So the token
+// returned at login is also kept client-side and sent as a Bearer header,
+// which works everywhere. The cookie is still set as a same-origin
+// convenience (harmless, just not load-bearing in production).
+export function getToken(): string | null {
+  if (typeof window === 'undefined') return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export function setToken(token: string | null) {
+  if (typeof window === 'undefined') return;
+  if (token) window.localStorage.setItem(TOKEN_KEY, token);
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const token = getToken();
   const res = await fetch(`${API_URL}${path}`, {
     ...options,
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
   });
@@ -112,9 +132,10 @@ export interface Activity {
 
 export const api = {
   auth: {
-    guestLogin: () => request<{ user: User }>('/auth/guest', { method: 'POST' }),
+    guestLogin: () =>
+      request<{ user: User; token: string }>('/auth/guest', { method: 'POST' }),
     googleLogin: (idToken: string) =>
-      request<{ user: User }>('/auth/google', {
+      request<{ user: User; token: string }>('/auth/google', {
         method: 'POST',
         body: JSON.stringify({ idToken }),
       }),

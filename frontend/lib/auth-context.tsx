@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { useRouter } from 'next/navigation';
-import { api, User } from './api';
+import { api, getToken, setToken, User } from './api';
 
 interface AuthContextValue {
   user: User | null;
@@ -26,10 +26,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   const refresh = useCallback(async () => {
+    // No point calling /auth/me if we don't even have a token or cookie yet —
+    // saves a guaranteed-401 round trip on first load for a logged-out visitor.
+    if (!getToken()) {
+      setUser(null);
+      setLoading(false);
+      return;
+    }
     try {
       const me = await api.auth.me();
       setUser(me);
     } catch {
+      setToken(null); // stale/invalid token — drop it so we stop retrying it
       setUser(null);
     } finally {
       setLoading(false);
@@ -41,15 +49,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [refresh]);
 
   const loginAsGuest = useCallback(async () => {
-    const { user: guest } = await api.auth.guestLogin();
+    const { user: guest, token } = await api.auth.guestLogin();
+    setToken(token);
     setUser(guest);
     router.push('/tasks');
   }, [router]);
 
   const logout = useCallback(async () => {
-    await api.auth.logout();
-    setUser(null);
-    router.push('/login');
+    try {
+      await api.auth.logout();
+    } finally {
+      setToken(null);
+      setUser(null);
+      router.push('/login');
+    }
   }, [router]);
 
   return (

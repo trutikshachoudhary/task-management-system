@@ -14,11 +14,15 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 
 const isProd = process.env.NODE_ENV === 'production';
 
-// In production the frontend (Vercel) and backend (Render) live on different
-// domains, so the auth cookie is cross-site from the browser's point of view.
-// That requires SameSite=None + Secure, or the browser silently drops it.
-// Locally, both run on http://localhost, so Lax + non-secure is correct
-// (SameSite=None without Secure is rejected by browsers over plain http).
+// Cookie auth still works locally (same-site across ports), and we keep
+// setting it in production too since it costs nothing — but in production
+// (frontend and backend on different domains) many browsers now block or
+// restrict cross-site cookies by default (Safari ITP, Chrome's third-party
+// cookie phase-out, Firefox ETP), regardless of SameSite/Secure being set
+// correctly. So the cookie is a nice-to-have, not something the app can
+// depend on cross-domain. The response body also returns the token, and the
+// frontend sends it back as an Authorization: Bearer header — that path
+// works everywhere, since it isn't subject to any cookie policy at all.
 const COOKIE_OPTIONS = {
   httpOnly: true,
   sameSite: isProd ? ('none' as const) : ('lax' as const),
@@ -34,7 +38,7 @@ export class AuthController {
   async guest(@Res({ passthrough: true }) res: Response) {
     const { token, user } = await this.authService.loginAsGuest();
     res.cookie('access_token', token, COOKIE_OPTIONS);
-    return { user };
+    return { user, token };
   }
 
   @Post('google')
@@ -46,7 +50,7 @@ export class AuthController {
       dto.idToken,
     );
     res.cookie('access_token', token, COOKIE_OPTIONS);
-    return { user };
+    return { user, token };
   }
 
   @Post('logout')
