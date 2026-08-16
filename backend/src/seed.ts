@@ -35,12 +35,16 @@ async function seed() {
   const taskRepo = dataSource.getRepository(Task);
   const activityRepo = dataSource.getRepository(TaskActivity);
 
-  // Reset
+ // Reset
+  // Plain DELETE (not TRUNCATE via repo.clear()) — Postgres refuses to
+  // TRUNCATE a table that another table has a foreign key pointing to
+  // (task_activities -> tasks) unless it's explicitly cascaded. DELETE
+  // doesn't have that restriction, as long as child rows go first.
+  await dataSource.query('DELETE FROM task_activities');
   await dataSource.query('DELETE FROM task_members');
-  await activityRepo.clear();
-  await taskRepo.clear();
-  await projectRepo.clear();
-  await userRepo.clear();
+  await dataSource.query('DELETE FROM tasks');
+  await dataSource.query('DELETE FROM projects');
+  await dataSource.query('DELETE FROM users');
 
   const admin = await userRepo.save(
     userRepo.create({
